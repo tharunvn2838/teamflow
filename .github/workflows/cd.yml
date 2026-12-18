@@ -1,0 +1,70 @@
+name: TeamFlow CD Release Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Immutable release tag (e.g., v1.0.0)'
+        required: true
+        type: string
+      environment:
+        description: 'Target deployment environment'
+        required: true
+        default: staging
+        type: choice
+        options:
+          - staging
+          - production
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish-images:
+    name: Build & Push Immutable Container Images (GHCR)
+    runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ inputs.release_tag }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & push backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/teamflow-backend:${{ inputs.release_tag }}
+            ghcr.io/${{ github.repository_owner }}/teamflow-backend:${{ github.sha }}
+
+      - name: Build & push frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/teamflow-frontend:${{ inputs.release_tag }}
+            ghcr.io/${{ github.repository_owner }}/teamflow-frontend:${{ github.sha }}
+
+  deploy:
+    name: Deploy to ${{ inputs.environment }}
+    needs: publish-images
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Deployment gate & verification checklist
+        run: |
+          echo "Target environment: ${{ inputs.environment }}"
+          echo "Release image tag: ${{ needs.publish-images.outputs.image_tag }}"
+          echo "Database backup must complete prior to Flyway migration rollout."
+          echo "Post-deploy health probe: curl -fsS https://\$DEPLOY_DOMAIN/api/v1/health"
+          echo "Rollback command: docker compose -f docker-compose.prod.yml up -d --no-deps backend frontend (with previous tag)"

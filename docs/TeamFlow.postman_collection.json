@@ -1,0 +1,184 @@
+{
+  "info": {
+    "name": "TeamFlow Enterprise SaaS API v1",
+    "description": "Complete REST API collection for TeamFlow (Phases 1-7): Health, Authentication, Workspaces & RBAC, Projects & Milestones, Tasks, Kanban, Comments & Mentions, Notifications, Activity, Calendar, Analytics & CSV Exports.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "1. Health & Observability",
+      "item": [
+        {
+          "name": "System Health Check",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health", "auth": { "type": "noauth" } }
+        },
+        {
+          "name": "Actuator Readiness Probe",
+          "request": { "method": "GET", "url": "http://localhost:8080/actuator/health/readiness", "auth": { "type": "noauth" } }
+        },
+        {
+          "name": "Actuator Prometheus Metrics (Authenticated)",
+          "request": { "method": "GET", "url": "http://localhost:8080/actuator/prometheus" }
+        }
+      ]
+    },
+    {
+      "name": "2. Authentication & Account",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/register",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Jordan Taylor\",\n  \"email\": \"jordan@teamflow.local\",\n  \"password\": \"StrongPass123!\"\n}" }
+          }
+        },
+        {
+          "name": "Login (Sets Refresh Cookie & Stores Access Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json?.data?.accessToken) { pm.environment.set('accessToken', json.data.accessToken); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/login",
+            "auth": { "type": "noauth" },
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{demoEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}" }
+          }
+        },
+        { "name": "Refresh Access Token", "request": { "method": "POST", "url": "{{baseUrl}}/auth/refresh", "auth": { "type": "noauth" } } },
+        { "name": "Logout (Revoke Refresh Session)", "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout" } },
+        { "name": "Get Current User Profile", "request": { "method": "GET", "url": "{{baseUrl}}/users/me" } },
+        { "name": "List Active Sessions", "request": { "method": "GET", "url": "{{baseUrl}}/users/me/sessions" } }
+      ]
+    },
+    {
+      "name": "3. Workspaces & Invitations",
+      "item": [
+        { "name": "List My Workspaces", "request": { "method": "GET", "url": "{{baseUrl}}/workspaces" } },
+        {
+          "name": "Create Workspace",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/workspaces",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Platform Engineering\",\n  \"description\": \"Core SaaS product team\"\n}" }
+          }
+        },
+        { "name": "Get Workspace Details", "request": { "method": "GET", "url": "{{baseUrl}}/workspaces/{{workspaceId}}" } },
+        { "name": "List Workspace Members", "request": { "method": "GET", "url": "{{baseUrl}}/workspaces/{{workspaceId}}/members" } },
+        {
+          "name": "Invite Member",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/workspaces/{{workspaceId}}/invitations",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"teammate@teamflow.local\",\n  \"role\": \"MEMBER\"\n}" }
+          }
+        },
+        { "name": "List Pending Invitations for Me", "request": { "method": "GET", "url": "{{baseUrl}}/invitations/me" } }
+      ]
+    },
+    {
+      "name": "4. Projects, Milestones & Dashboard",
+      "item": [
+        { "name": "Workspace Dashboard Summary", "request": { "method": "GET", "url": "{{baseUrl}}/workspaces/{{workspaceId}}/dashboard" } },
+        { "name": "List Workspace Projects", "request": { "method": "GET", "url": "{{baseUrl}}/workspaces/{{workspaceId}}/projects" } },
+        {
+          "name": "Create Project",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/workspaces/{{workspaceId}}/projects",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"API Gateway\",\n  \"projectKey\": \"GATE\",\n  \"priority\": \"HIGH\",\n  \"status\": \"ACTIVE\"\n}" }
+          }
+        },
+        { "name": "List Project Milestones", "request": { "method": "GET", "url": "{{baseUrl}}/projects/{{projectId}}/milestones" } },
+        {
+          "name": "Create Milestone",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/projects/{{projectId}}/milestones",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Beta Cutover\",\n  \"targetDate\": \"2026-12-30\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Tasks, Kanban, Labels & Subtasks",
+      "item": [
+        { "name": "List Project Tasks (Search & Paginate)", "request": { "method": "GET", "url": "{{baseUrl}}/projects/{{projectId}}/tasks?page=0&size=20&sortBy=position&sortDir=asc" } },
+        {
+          "name": "Create Task",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/projects/{{projectId}}/tasks",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Harden TLS reverse proxy\",\n  \"priority\": \"HIGH\",\n  \"status\": \"TODO\"\n}" }
+          }
+        },
+        { "name": "Get Task Details", "request": { "method": "GET", "url": "{{baseUrl}}/tasks/{{taskId}}" } },
+        {
+          "name": "Move Task (Kanban Reorder)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/tasks/{{taskId}}/move",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"targetStatus\": \"IN_PROGRESS\",\n  \"targetPosition\": 1000.0\n}" }
+          }
+        },
+        { "name": "Assigned To Me Tasks", "request": { "method": "GET", "url": "{{baseUrl}}/tasks/assigned-to-me?page=0&size=20" } },
+        { "name": "List Workspace Labels", "request": { "method": "GET", "url": "{{baseUrl}}/workspaces/{{workspaceId}}/labels" } }
+      ]
+    },
+    {
+      "name": "6. Collaboration, Comments, Watchers & Notifications",
+      "item": [
+        { "name": "List Task Comments", "request": { "method": "GET", "url": "{{baseUrl}}/tasks/{{taskId}}/comments?page=0&size=20" } },
+        {
+          "name": "Post Comment with @Mention",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/tasks/{{taskId}}/comments",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"body\": \"Ready for review!\"\n}" }
+          }
+        },
+        { "name": "Watch Task", "request": { "method": "POST", "url": "{{baseUrl}}/tasks/{{taskId}}/watch" } },
+        { "name": "List Notifications", "request": { "method": "GET", "url": "{{baseUrl}}/notifications?page=0&size=20" } },
+        { "name": "Unread Notification Count", "request": { "method": "GET", "url": "{{baseUrl}}/notifications/unread-count" } },
+        { "name": "Mark All Notifications Read", "request": { "method": "POST", "url": "{{baseUrl}}/notifications/read-all" } },
+        { "name": "Get Notification Preferences", "request": { "method": "GET", "url": "{{baseUrl}}/users/me/notification-preferences" } }
+      ]
+    },
+    {
+      "name": "7. Activity, Calendar, Analytics & CSV Exports",
+      "item": [
+        { "name": "Workspace Activity Feed", "request": { "method": "GET", "url": "{{baseUrl}}/workspaces/{{workspaceId}}/activity?page=0&size=20" } },
+        { "name": "Workspace Calendar Window", "request": { "method": "GET", "url": "{{baseUrl}}/workspaces/{{workspaceId}}/calendar?startDate=2026-12-01&endDate=2026-12-31" } },
+        { "name": "Analytics Overview KPIs", "request": { "method": "GET", "url": "{{baseUrl}}/workspaces/{{workspaceId}}/analytics/overview" } },
+        { "name": "Analytics Workload", "request": { "method": "GET", "url": "{{baseUrl}}/workspaces/{{workspaceId}}/analytics/workload" } },
+        { "name": "Analytics Trends", "request": { "method": "GET", "url": "{{baseUrl}}/workspaces/{{workspaceId}}/analytics/trends" } },
+        { "name": "Export Tasks CSV Report", "request": { "method": "GET", "url": "{{baseUrl}}/workspaces/{{workspaceId}}/reports/tasks" } },
+        { "name": "Export Workload CSV Report", "request": { "method": "GET", "url": "{{baseUrl}}/workspaces/{{workspaceId}}/reports/workload" } }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 20% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --primary: 239 84% 58%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 215 20% 94%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 215 20% 94%;
+    --muted-foreground: 215 16% 45%;
+    --accent: 239 84% 96%;
+    --accent-foreground: 239 84% 46%;
+    --destructive: 0 78% 55%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 214 26% 89%;
+    --input: 214 26% 89%;
+    --ring: 239 84% 58%;
+    --radius: 0.625rem;
+    --surface-subtle: 210 20% 96%;
+    --status-todo: 215 16% 47%;
+    --status-progress: 221 83% 53%;
+    --status-review: 262 83% 58%;
+    --status-done: 142 71% 40%;
+  }
+
+  .dark {
+    --background: 224 24% 8%;
+    --foreground: 210 40% 98%;
+    --card: 224 22% 11%;
+    --card-foreground: 210 40% 98%;
+    --primary: 239 84% 67%;
+    --primary-foreground: 222 47% 11%;
+    --secondary: 223 19% 16%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 223 19% 16%;
+    --muted-foreground: 215 20% 68%;
+    --accent: 239 45% 20%;
+    --accent-foreground: 239 84% 80%;
+    --destructive: 0 65% 50%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 223 19% 19%;
+    --input: 223 19% 19%;
+    --ring: 239 84% 67%;
+    --surface-subtle: 224 22% 13%;
+    --status-todo: 215 20% 65%;
+    --status-progress: 217 91% 65%;
+    --status-review: 263 85% 74%;
+    --status-done: 142 70% 55%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,20 @@
+spring:
+  jpa:
+    show-sql: false
+
+app:
+  auth:
+    cookie-secure: false
+    dev-log-links: true
+  demo:
+    seed-password: ${DEMO_SEED_PASSWORD:DemoFlow!2026}
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+logging:
+  level:
+    com.teamflow: INFO

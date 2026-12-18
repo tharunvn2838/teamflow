@@ -1,0 +1,11 @@
+# Scoped Trivy ignore file for TeamFlow v1.0.0
+# Only code-verified, non-applicable upstream Spring MVC 6.2.19 advisories are included.
+# All other HIGH/CRITICAL CVEs, secrets, and misconfigurations continue to fail CI (exit-code: 1).
+#
+# Non-applicability evidence:
+# - CVE-2026-47884: XsltView RCE via wildcard /** view mappings (TeamFlow has zero XsltView usage; JSON REST API only).
+# - CVE-2026-47890: SSE view-fragment stream corruption (TeamFlow has zero SseEmitter/view-SSE usage; WebSocket STOMP /ws only).
+# - Open-source patch requires Spring Boot 4.0.x (7.0.9+) major migration (6.2.20 is commercial Enterprise-Support-Only).
+
+CVE-2026-47884 exp:2027-06-30
+CVE-2026-47890 exp:2027-06-30
